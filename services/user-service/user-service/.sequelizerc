@@ -1,0 +1,16 @@
+/**
+ * Sequelize CLI path configuration for user-service.
+ * Run migrations/seeders from this directory: `npm run migrate`, `npm run seed`.
+ */
+const path = require('path');
+
+module.exports = {
+  /** Sequelize env blocks (development / production) */
+  config: path.resolve(__dirname, 'src/config/database.js'),
+  /** UserProfile model and sequelize instance */
+  'models-path': path.resolve(__dirname, 'src/models'),
+  /** Timestamped migration files */
+  'migrations-path': path.resolve(__dirname, 'src/database/migrations'),
+  /** Seed scripts (admin bootstrap profile) */
+  'seeders-path': path.resolve(__dirname, 'src/database/seeders'),
+};

@@ -1,0 +1,19 @@
+/**
+ * Sequelize CLI path configuration for auth-service.
+ *
+ * Run from `services/auth-service`:
+ *   npm run migrate   — applies database/migrations/*.js
+ *   npm run seed      — applies database/seeders/*.js
+ */
+const path = require('path');
+
+module.exports = {
+  /** Environment blocks (development / production) for sequelize-cli */
+  config: path.resolve(__dirname, 'config/database.js'),
+  /** AuthUser, RefreshToken, OtpCode models */
+  'models-path': path.resolve(__dirname, 'models'),
+  /** Timestamped SQL migration files */
+  'migrations-path': path.resolve(__dirname, 'database/migrations'),
+  /** Bootstrap admin credentials */
+  'seeders-path': path.resolve(__dirname, 'database/seeders'),
+};

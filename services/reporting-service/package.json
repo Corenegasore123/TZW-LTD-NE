@@ -1,0 +1,26 @@
+{
+  "name": "reporting-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TZW LTD reporting microservice — aggregates extinguisher and inspection data via HTTP (no database)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@tzw-ltd/shared": "file:../../packages/shared",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "fast-csv": "^5.0.2",
+    "joi": "^17.13.3",
+    "pdfkit": "^0.15.2",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

@@ -1,0 +1,18 @@
+{
+  "name": "tzw-ltd-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TZW LTD — Fire Extinguisher Management System (microservices)",
+  "workspaces": [
+    "packages/shared",
+    "services/*"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "docker:clean": "powershell -ExecutionPolicy Bypass -File scripts/docker-clean.ps1",
+    "docker:up": "docker compose up -d --build",
+    "docker:rebuild": "docker compose build api-gateway frontend && docker compose up -d api-gateway frontend nginx",
+    "migrate:all": "node scripts/migrate-all.js",
+    "seed:all": "node scripts/seed-all.js"
+  }
+}

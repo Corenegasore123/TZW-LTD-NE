@@ -1,0 +1,416 @@
+# =============================================================================
+# TZW LTD — Fire Extinguisher Management System
+# Docker Compose orchestration for microservices + 5 PostgreSQL databases
+# =============================================================================
+# Project name: tzw (networks/volumes/images prefixed tzw_, not folder name "fms")
+# Networks:
+#   tzw_backend-network  — microservices + Postgres
+#   tzw_frontend-network — nginx + frontend
+# =============================================================================
+
+name: tzw
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — auth_db (dedicated to auth-service only)
+  # ---------------------------------------------------------------------------
+  postgres_auth:
+    image: postgres:16-alpine
+    container_name: tzw_postgres_auth
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: ${AUTH_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-12345678}
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+    ports:
+      # 5437 on host — avoid conflict with a local PostgreSQL on 5432
+      - "5437:5432"
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AUTH_DB_USER:-postgres} -d auth_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — user_db
+  # ---------------------------------------------------------------------------
+  postgres_user:
+    image: postgres:16-alpine
+    container_name: tzw_postgres_user
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: user_db
+      POSTGRES_USER: ${USER_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${USER_DB_PASSWORD:-12345678}
+    volumes:
+      - postgres_user_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER_DB_USER:-postgres} -d user_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — extinguisher_db
+  # ---------------------------------------------------------------------------
+  postgres_extinguisher:
+    image: postgres:16-alpine
+    container_name: tzw_postgres_extinguisher
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: extinguisher_db
+      POSTGRES_USER: ${EXTINGUISHER_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${EXTINGUISHER_DB_PASSWORD:-12345678}
+    volumes:
+      - postgres_extinguisher_data:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EXTINGUISHER_DB_USER:-postgres} -d extinguisher_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — inspection_db
+  # ---------------------------------------------------------------------------
+  postgres_inspection:
+    image: postgres:16-alpine
+    container_name: tzw_postgres_inspection
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inspection_db
+      POSTGRES_USER: ${INSPECTION_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${INSPECTION_DB_PASSWORD:-12345678}
+    volumes:
+      - postgres_inspection_data:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${INSPECTION_DB_USER:-postgres} -d inspection_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — notification_db
+  # ---------------------------------------------------------------------------
+  postgres_notification:
+    image: postgres:16-alpine
+    container_name: tzw_postgres_notification
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: notification_db
+      POSTGRES_USER: ${NOTIFICATION_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-12345678}
+    volumes:
+      - postgres_notification_data:/var/lib/postgresql/data
+    ports:
+      - "5436:5432"
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NOTIFICATION_DB_USER:-postgres} -d notification_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # Auth Service — Port 5001
+  # ---------------------------------------------------------------------------
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    container_name: tzw_auth_service
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 5001
+      NODE_ENV: development
+      ALLOW_DEV_OTP_LOG: "true"
+      DB_HOST: postgres_auth
+      DB_PORT: 5432
+      DB_NAME: auth_db
+      DB_USER: ${AUTH_DB_USER:-postgres}
+      DB_PASSWORD: ${AUTH_DB_PASSWORD:-12345678}
+    depends_on:
+      postgres_auth:
+        condition: service_healthy
+    ports:
+      - "5001:5001"
+    volumes:
+      - service_logs:/app/logs
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # User Service — Port 5002
+  # ---------------------------------------------------------------------------
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user-service/Dockerfile
+    container_name: tzw_user_service
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 5002
+      AUTH_SERVICE_URL: http://auth-service:5001
+      DB_HOST: postgres_user
+      DB_PORT: 5432
+      DB_NAME: user_db
+      DB_USER: ${USER_DB_USER:-postgres}
+      DB_PASSWORD: ${USER_DB_PASSWORD:-12345678}
+    depends_on:
+      postgres_user:
+        condition: service_healthy
+    ports:
+      - "5002:5002"
+    volumes:
+      - service_logs:/app/logs
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Extinguisher Service — Port 5003
+  # ---------------------------------------------------------------------------
+  extinguisher-service:
+    build:
+      context: .
+      dockerfile: services/extinguisher-service/Dockerfile
+    container_name: tzw_extinguisher_service
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 5003
+      DB_HOST: postgres_extinguisher
+      DB_PORT: 5432
+      DB_NAME: extinguisher_db
+      DB_USER: ${EXTINGUISHER_DB_USER:-postgres}
+      DB_PASSWORD: ${EXTINGUISHER_DB_PASSWORD:-12345678}
+    depends_on:
+      postgres_extinguisher:
+        condition: service_healthy
+    ports:
+      - "5003:5003"
+    volumes:
+      - service_logs:/app/logs
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5003/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Inspection Service — Port 5004
+  # ---------------------------------------------------------------------------
+  inspection-service:
+    build:
+      context: .
+      dockerfile: services/inspection-service/Dockerfile
+    container_name: tzw_inspection_service
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 5004
+      DB_HOST: postgres_inspection
+      DB_PORT: 5432
+      DB_NAME: inspection_db
+      DB_USER: ${INSPECTION_DB_USER:-postgres}
+      DB_PASSWORD: ${INSPECTION_DB_PASSWORD:-12345678}
+    depends_on:
+      postgres_inspection:
+        condition: service_healthy
+      extinguisher-service:
+        condition: service_healthy
+    ports:
+      - "5004:5004"
+    volumes:
+      - service_logs:/app/logs
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5004/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Reporting Service — Port 5005 (no database)
+  # ---------------------------------------------------------------------------
+  reporting-service:
+    build:
+      context: .
+      dockerfile: services/reporting-service/Dockerfile
+    container_name: tzw_reporting_service
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 5005
+      EXTINGUISHER_SERVICE_URL: http://extinguisher-service:5003
+      INSPECTION_SERVICE_URL: http://inspection-service:5004
+    depends_on:
+      extinguisher-service:
+        condition: service_healthy
+      inspection-service:
+        condition: service_healthy
+    ports:
+      - "5005:5005"
+    volumes:
+      - service_logs:/app/logs
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5005/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Notification Service — Port 5006 (internal only, not proxied by gateway)
+  # ---------------------------------------------------------------------------
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    container_name: tzw_notification_service
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres_notification:
+        condition: service_healthy
+      extinguisher-service:
+        condition: service_healthy
+      inspection-service:
+        condition: service_healthy
+    environment:
+      PORT: 5006
+      NODE_ENV: development
+      DB_HOST: postgres_notification
+      DB_PORT: 5432
+      DB_NAME: notification_db
+      DB_USER: ${NOTIFICATION_DB_USER:-postgres}
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-12345678}
+      EXTINGUISHER_SERVICE_URL: http://extinguisher-service:5003
+      INSPECTION_SERVICE_URL: http://inspection-service:5004
+    ports:
+      - "5006:5006"
+    volumes:
+      - service_logs:/app/logs
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5006/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # API Gateway — Port 5000 (single public backend entry)
+  # ---------------------------------------------------------------------------
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: tzw_api_gateway
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 5000
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      extinguisher-service:
+        condition: service_healthy
+      inspection-service:
+        condition: service_healthy
+      reporting-service:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    volumes:
+      - service_logs:/app/logs
+    networks:
+      - backend-network
+      - frontend-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # React Frontend — Port 3000
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: tzw_frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: /api
+    ports:
+      - "3000:80"
+    networks:
+      - frontend-network
+    depends_on:
+      - api-gateway
+
+  # ---------------------------------------------------------------------------
+  # Nginx reverse proxy — Port 80
+  # ---------------------------------------------------------------------------
+  nginx:
+    image: nginx:alpine
+    container_name: tzw_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - api-gateway
+    networks:
+      - frontend-network
+
+networks:
+  backend-network:
+    driver: bridge
+  frontend-network:
+    driver: bridge
+
+volumes:
+  postgres_auth_data:
+  postgres_user_data:
+  postgres_extinguisher_data:
+  postgres_inspection_data:
+  postgres_notification_data:
+  service_logs:

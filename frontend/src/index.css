@@ -1,0 +1,282 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Light mode (default) — matches dashboard slate/white surfaces */
+  :root {
+    --color-bg: #f8fafc;
+    --color-primary: #d62839;
+    --color-surface: #ffffff;
+    --color-border: #e2e8f0;
+    --color-text: #0f172a;
+    --color-muted: #64748b;
+    --color-warning: #d97706;
+    --color-success: #059669;
+  }
+
+  /* Dark mode — class on <html> (Tailwind darkMode: 'class') */
+  html.dark {
+    --color-bg: #0f172a;
+    --color-primary: #e63946;
+    --color-surface: #1e293b;
+    --color-border: #334155;
+    --color-text: #f1f5f9;
+    --color-muted: #94a3b8;
+    --color-warning: #fbbf24;
+    --color-success: #34d399;
+    color-scheme: dark;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Rajdhani', 'IBM Plex Sans', sans-serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:ring-offset-slate-950;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:ring-slate-600;
+  }
+  .input-field {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-100 dark:shadow-card;
+  }
+  /* ----- Auth experience (login, register, password reset) ----- */
+  .auth-card {
+    @apply relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8;
+  }
+  .auth-card::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 top-0 h-0.5;
+    background: linear-gradient(to right, #d62839, #e63946, #f97316);
+  }
+  /* Left auth panel — TZW red with subtle fire-orange glow */
+  .auth-hero-panel {
+    background: linear-gradient(
+      145deg,
+      #7f1d1d 0%,
+      #991b1b 18%,
+      #b91c2c 42%,
+      #d62839 62%,
+      #ea580c 82%,
+      #f97316 100%
+    );
+  }
+  .auth-hero-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 55% at 100% 0%, rgb(251 146 60 / 0.35), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 0% 100%, rgb(230 57 70 / 0.25), transparent 50%);
+    pointer-events: none;
+  }
+  .auth-card-wide {
+    @apply max-w-[440px];
+  }
+  .auth-page-header {
+    @apply mb-7;
+  }
+  .auth-icon-ring {
+    @apply mb-4 flex h-11 w-11 items-center justify-center rounded-xl ring-1;
+    background-color: #ffe4e6;
+    color: #d62839;
+    --tw-ring-color: rgb(254 205 211 / 0.9);
+  }
+  :is(.dark) .auth-icon-ring {
+    background-color: rgb(127 29 29 / 0.45);
+    color: #fb7185;
+    --tw-ring-color: rgb(185 28 44 / 0.5);
+  }
+  .auth-title {
+    @apply font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl;
+  }
+  .auth-subtitle {
+    @apply mt-1.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400;
+  }
+  .auth-field {
+    @apply space-y-1.5;
+  }
+  .auth-label {
+    @apply block text-sm font-medium text-slate-700 dark:text-slate-300;
+  }
+  .auth-input {
+    @apply w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-slate-600 dark:bg-slate-800/50 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-500 dark:focus:bg-slate-900 dark:focus:ring-brand-500/20;
+  }
+  .auth-input--icon {
+    @apply pl-11;
+  }
+  .auth-input-icon {
+    @apply pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400 dark:text-slate-500;
+  }
+  .auth-input-error {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/15 dark:border-red-500/70;
+  }
+  .auth-field-error {
+    @apply text-sm text-red-600 dark:text-red-400;
+  }
+  .auth-otp-input {
+    @apply auth-input text-center font-mono text-xl tracking-[0.45em] placeholder:tracking-[0.35em] placeholder:text-slate-300 dark:placeholder:text-slate-600;
+  }
+  .auth-alert {
+    @apply flex gap-3 rounded-xl px-4 py-3.5 text-sm leading-relaxed;
+  }
+  .auth-alert--error {
+    @apply border border-red-200/80 bg-red-50 text-red-900 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-100;
+  }
+  .auth-alert--info {
+    @apply border border-sky-200/80 bg-sky-50 text-sky-900 dark:border-sky-900/50 dark:bg-sky-950/40 dark:text-sky-100;
+  }
+  .auth-alert-icon {
+    @apply mt-0.5 h-5 w-5 shrink-0;
+  }
+  .auth-alert--error .auth-alert-icon {
+    @apply text-red-600 dark:text-red-400;
+  }
+  .auth-footer {
+    @apply mt-8 border-t border-slate-100 pt-6 text-center text-sm text-slate-600 dark:border-slate-800 dark:text-slate-400;
+  }
+  .auth-footer-link-action {
+    @apply font-semibold transition hover:underline;
+    color: #d62839;
+  }
+  .auth-footer-link-action:hover {
+    color: #b91c2c;
+  }
+  :is(.dark) .auth-footer-link-action {
+    color: #fb7185;
+  }
+  :is(.dark) .auth-footer-link-action:hover {
+    color: #fda4af;
+  }
+  .auth-footer-link {
+    @apply auth-footer;
+  }
+  .auth-form-actions {
+    @apply flex flex-col gap-4 pt-1;
+  }
+  .auth-form-row {
+    @apply flex items-center justify-between gap-3 text-sm;
+  }
+  .auth-link-muted {
+    @apply font-medium text-slate-600 transition hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-400;
+  }
+  .btn-auth {
+    @apply inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:ring-offset-slate-900;
+    background: linear-gradient(to right, #d62839, #b91c2c);
+    --tw-ring-color: rgb(230 57 70 / 0.35);
+  }
+  .btn-auth:hover:not(:disabled) {
+    background: linear-gradient(to right, #e63946, #ea580c);
+  }
+  .stat-card {
+    @apply relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-100 dark:shadow-card dark:hover:shadow-card-hover;
+  }
+  .data-table {
+    @apply w-full text-sm;
+  }
+  .data-table thead tr {
+    @apply border-b border-slate-200 dark:border-slate-800;
+  }
+  .data-table tbody tr {
+    @apply border-b border-slate-100 transition hover:bg-slate-50/80 dark:border-slate-800/80 dark:hover:bg-slate-800/40;
+  }
+  .data-table td {
+    @apply px-4 py-4 align-middle text-slate-700 dark:text-slate-300;
+  }
+  .data-table th {
+    @apply px-4 pb-3 pt-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400;
+  }
+  .data-table-pro {
+    @apply w-full min-w-[720px] border-collapse text-sm;
+  }
+  .data-table-pro thead {
+    @apply bg-slate-50/90 dark:bg-slate-800/50;
+  }
+  .data-table-pro thead th {
+    @apply border-b border-slate-200 px-6 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:text-slate-400;
+  }
+  .data-table-pro thead th:last-child {
+    @apply text-right;
+  }
+  .data-table-pro tbody tr {
+    @apply border-b border-slate-100 transition-colors last:border-0 hover:bg-brand-50/40 dark:border-slate-800/80 dark:hover:bg-slate-800/30;
+  }
+  .data-table-pro tbody td {
+    @apply px-6 py-4 align-middle text-slate-700 dark:text-slate-300;
+  }
+  .data-table-pro tbody td:last-child {
+    @apply text-right;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .dashboard-nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors;
+  }
+  .dashboard-nav-link--active {
+    @apply bg-brand-600 text-white shadow-sm dark:bg-brand-600 dark:text-white;
+  }
+  .dashboard-nav-link--idle {
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100;
+  }
+
+  .sidebar-nav-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .sidebar-nav-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .nav-item-active {
+    @apply bg-brand-600 text-white shadow-sm dark:bg-brand-600 dark:text-white;
+  }
+  .nav-item-inactive {
+    @apply text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/80;
+  }
+
+  .auth-card-register {
+    @apply p-6 sm:p-8;
+  }
+  .auth-form-stack {
+    @apply flex flex-col gap-5;
+  }
+  .auth-form-dense {
+    @apply flex flex-col gap-4;
+  }
+  .auth-hero-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  @media (max-height: 760px) {
+    .auth-card {
+      @apply p-6;
+    }
+    .auth-page-header {
+      @apply mb-5;
+    }
+    .auth-form-dense {
+      @apply gap-3.5;
+    }
+  }
+}

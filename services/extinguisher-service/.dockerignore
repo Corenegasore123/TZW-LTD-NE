@@ -1,0 +1,6 @@
+# Exclude local artifacts from Docker build context copies
+node_modules
+npm-debug.log
+.env
+logs
+*.log

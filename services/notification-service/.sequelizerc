@@ -1,0 +1,15 @@
+/**
+ * Sequelize CLI path configuration for notification-service.
+ *
+ * Run from `services/notification-service`:
+ *   npm run migrate   — applies database/migrations/*.js
+ *   npm run seed      — applies database/seeders/*.js
+ */
+const path = require('path');
+
+module.exports = {
+  config: path.resolve(__dirname, 'config/database.js'),
+  'models-path': path.resolve(__dirname, 'models'),
+  'migrations-path': path.resolve(__dirname, 'database/migrations'),
+  'seeders-path': path.resolve(__dirname, 'database/seeders'),
+};
